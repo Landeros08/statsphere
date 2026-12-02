@@ -2,9 +2,9 @@ import falcon
 import falcon.asgi
 
 from statsphere.api.endpoint import JSON, endpoint
-from statsphere.api.resources import accounts, catalog, live, predictions, social
+from statsphere.api.resources import accounts, ai, catalog, live, predictions, social
 
-MODULES = [accounts, catalog, live, predictions, social]
+MODULES = [accounts, catalog, live, predictions, social, ai]
 
 
 def _index(req, body):

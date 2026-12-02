@@ -27,7 +27,7 @@ def _default(value):
     raise TypeError(f"Cannot serialize {type(value).__name__}")
 
 
-JSON = media.JSONHandler(dumps=partial(json.dumps, default=_default), loads=json.loads)
+JSON = media.JSONHandler(dumps=partial(json.dumps, default=_default, ensure_ascii=False), loads=json.loads)
 
 
 def endpoint(**handlers):

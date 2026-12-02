@@ -159,6 +159,29 @@ curl -X POST http://localhost:8085/sessions -H "Content-Type: application/json" 
 | Predictions | `/betslips`, `/users/{id}/slips`, `/users/{id}/slips/active`, `/users/{id}/dashboard`, `/matches/{id}/predictions/feed`, `/leaderboard`, `/admin/matches/{id}/exposure` | FR-23 to FR-30 |
 | Social | `/users/{id}/follow/{target}`, `/network`, `/suggestions`, `/feed`, `/network/picks`, `/network/leaderboard`, `/path/{target}`, `/predictions/{slip}/likes`, `/comments`, `/social` | FR-31 to FR-38 |
 
+### AI analyst, RAG with ChromaDB and Ollama
+
+| Method | Route | Requirement |
+|---|---|---|
+| POST | `/ask` with `question` and optional `match_id`, `team_id`, `player_id`, `user_id` | FR-39 |
+| GET | `/search/semantic?q=&team_id=&competition_id=&from=&to=` | FR-40 |
+| GET | `/matches/{id}/similar` | FR-41 |
+| POST | `/admin/notes` with `text`, `team_id` and `kind` | FR-42 |
+
+`/ask` searches the three Chroma collections, keeps the passages with a cosine distance up to `RAG_MAX_DISTANCE`, sends them to `llama3.2:3b` in Ollama and returns the answer with its sources. When no passage is close enough it answers "I could not find information about that in the StatSphere data." without calling the model. The first answer can take up to a minute while Ollama loads the model.
+
+To tune `RAG_MAX_DISTANCE`, run:
+
+```
+python -m statsphere.rag_check
+```
+
+It prints the distance of 10 football questions and 3 unrelated ones and suggests a value. You can also ask one question from the terminal:
+
+```
+python -m statsphere.rag_check "Who scored for Bayer Leverkusen against Bayern Munich?"
+```
+
 Writes that copy data to another database (a new user, a bet slip, a follow) go through `sync_outbox` when that database fails. Run `python -m statsphere.sync.outbox_worker` in another terminal to retry them every 30 seconds.
 
 ## Stop the databases
@@ -178,6 +201,7 @@ requirements.txt          Python dependencies
 statsphere/
   config.py               reads the environment variables
   check_connections.py    checks the five engines
+  rag_check.py            tunes the RAG distance limit and asks test questions
   connections/            one connection module per engine
   schema/                 schema files and the create_all script
   loading/                download, catalog, history, demo users and texts
