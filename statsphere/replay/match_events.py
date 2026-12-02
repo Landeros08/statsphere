@@ -26,7 +26,7 @@ def outcome(ev: dict):
     for key in OUTCOME_KEYS:
         if isinstance(ev.get(key), dict) and "outcome" in ev[key]:
             return ev[key]["outcome"]["name"]
-    return None
+    return card(ev)
 
 
 def card(ev: dict):

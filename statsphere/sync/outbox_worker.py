@@ -3,9 +3,10 @@ import sys
 import time
 
 from statsphere.replay import finalizer
+from statsphere.services import accounts, predictions, social
 from statsphere.sync import outbox
 
-HANDLER_MODULES = [finalizer]
+HANDLER_MODULES = [finalizer, accounts, predictions, social]
 
 
 def main() -> int:

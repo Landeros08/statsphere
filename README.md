@@ -137,6 +137,30 @@ When the replay ends, the Match Finalizer runs automatically. It reads the final
 python -m statsphere.sync.outbox_worker --once
 ```
 
+## Run the API
+
+```
+python -m statsphere.api
+```
+
+The REST API starts on `http://localhost:8085` (variables `API_HOST` and `API_PORT`). Open that address in the browser to see every route. Some examples:
+
+```
+curl http://localhost:8085/matches?status=scheduled
+curl http://localhost:8085/teams/904
+curl -X POST http://localhost:8085/sessions -H "Content-Type: application/json" -d "{\"username\": \"alex_lnd\"}"
+```
+
+| Area | Routes | Requirements |
+|---|---|---|
+| Accounts | `/users`, `/sessions`, `/users/{id}`, `/users/{id}/preferences`, `/users/{id}/activity` | FR-01 to FR-06 |
+| Catalog | `/competitions`, `/matches`, `/matches/{id}`, `/teams/{id}`, `/players/{id}`, `/search` | FR-07 to FR-12 |
+| Live Match Center | `/admin/matches/{id}/replay/{action}`, `/matches/{id}/live`, `/events`, `/stats`, `/shots`, `/odds`, `/odds/{market}/history`, `/players/{id}/events`, `/scoreboard` | FR-13 to FR-22 |
+| Predictions | `/betslips`, `/users/{id}/slips`, `/users/{id}/slips/active`, `/users/{id}/dashboard`, `/matches/{id}/predictions/feed`, `/leaderboard`, `/admin/matches/{id}/exposure` | FR-23 to FR-30 |
+| Social | `/users/{id}/follow/{target}`, `/network`, `/suggestions`, `/feed`, `/network/picks`, `/network/leaderboard`, `/path/{target}`, `/predictions/{slip}/likes`, `/comments`, `/social` | FR-31 to FR-38 |
+
+Writes that copy data to another database (a new user, a bet slip, a follow) go through `sync_outbox` when that database fails. Run `python -m statsphere.sync.outbox_worker` in another terminal to retry them every 30 seconds.
+
 ## Stop the databases
 
 ```
@@ -158,6 +182,9 @@ statsphere/
   schema/                 schema files and the create_all script
   loading/                download, catalog, history, demo users and texts
   replay/                 replay engine, finalizer, odds model, settlement and match reports
+  queries/                CQL, MQL and DQL queries, one module per database
+  services/               business rules and cross-database writes
+  api/                    Falcon REST API and its routes
   sync/                   sync_outbox retries
 data/
   odds/D1_2324.csv        pre-match odds from football-data.co.uk
