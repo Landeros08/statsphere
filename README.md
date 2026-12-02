@@ -105,6 +105,38 @@ The first run takes a few minutes because it downloads about 115 MB of StatsBomb
 
 `--reset` deletes the data and the schemas before loading. Other options: `--finished 24`, `--users 200`, `--seed 2023` and `--skip-download`.
 
+## Replay a match
+
+List the matches and their status:
+
+```
+python -m statsphere.replay.control list
+```
+
+Replay one of the 10 scheduled matches in this terminal, so you can watch the score change minute by minute:
+
+```
+python -m statsphere.replay.replay_engine <match_id> --speed 60
+```
+
+Speeds are 1, 10 and 60. At x60 a match takes about a minute and a half. From a second terminal you can control it:
+
+```
+python -m statsphere.replay.control pause <match_id>
+python -m statsphere.replay.control resume <match_id>
+python -m statsphere.replay.control speed <match_id> --speed 10
+python -m statsphere.replay.control stop <match_id>
+python -m statsphere.replay.control status <match_id>
+```
+
+`stop` writes the remaining events at once and ends the match. `control start <match_id> --speed 60` launches the replay in the background and writes its log to `data/replay_logs/`. If a replay process dies halfway, run the engine again with `--resume` and it continues from the last event saved in Cassandra.
+
+When the replay ends, the Match Finalizer runs automatically. It reads the final score and stats from Cassandra, saves them in MongoDB, settles every pending bet slip on the match, updates balances and player stats, marks the outcomes in Dgraph and writes the match report and player profiles into ChromaDB. If Dgraph or ChromaDB fail, the step is saved in `sync_outbox` and can be retried with:
+
+```
+python -m statsphere.sync.outbox_worker --once
+```
+
 ## Stop the databases
 
 ```
@@ -125,7 +157,8 @@ statsphere/
   connections/            one connection module per engine
   schema/                 schema files and the create_all script
   loading/                download, catalog, history, demo users and texts
-  replay/                 event processing, odds model, settlement and match reports
+  replay/                 replay engine, finalizer, odds model, settlement and match reports
+  sync/                   sync_outbox retries
 data/
   odds/D1_2324.csv        pre-match odds from football-data.co.uk
 ```

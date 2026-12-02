@@ -13,7 +13,7 @@ def _n(count: int, singular: str, plural: str = None) -> str:
     return f"{count} {singular if count == 1 else plural or singular + 's'}"
 
 
-def _upsert(collection_name: str, records: list, batch_size: int = 64) -> int:
+def upsert(collection_name: str, records: list, batch_size: int = 64) -> int:
     collection = chroma_collections.get_collection(collection_name)
     for start in range(0, len(records), batch_size):
         part = records[start:start + batch_size]
@@ -21,24 +21,26 @@ def _upsert(collection_name: str, records: list, batch_size: int = 64) -> int:
     return len(records)
 
 
+def player_record(p: dict):
+    stats = [s for s in p.get("season_stats") or [] if s["season_id"] == settings.statsbomb_season_id]
+    if not stats or stats[0]["minutes"] == 0:
+        return None
+    s = stats[0]
+    scope = ("the Bundesliga 2023/24 matches of Bayer Leverkusen loaded in StatSphere"
+             if p["team_id"] == FOCUS_TEAM_ID else "the Bundesliga 2023/24 matches against Bayer Leverkusen")
+    text = (f"{p['name']}, {p['position'].lower()} for {p['team_name']}"
+            + (f", nationality {p['nationality']}" if p.get("nationality") else "")
+            + f". In {scope}, he played {_n(s['matches'], 'match', 'matches')} and {s['minutes']} minutes. "
+            f"He scored {_n(s['goals'], 'goal')} and gave {_n(s['assists'], 'assist')}, took "
+            f"{_n(s['shots'], 'shot')} worth {s['xg']} expected goals, made {_n(s['passes'], 'pass', 'passes')} "
+            f"and received {_n(s['yellow'], 'yellow card')} and {_n(s['red'], 'red card')}.")
+    return (f"{p['_id']}:{settings.statsbomb_season_id}", text, {
+        "doc_type": "player_profile", "player_id": p["_id"], "team_id": p["team_id"],
+        "season_id": settings.statsbomb_season_id, "source": "generated"})
+
+
 def player_records(catalog: dict) -> list:
-    records = []
-    for p in catalog["players"].values():
-        if not p["season_stats"] or p["season_stats"][0]["minutes"] == 0:
-            continue
-        s = p["season_stats"][0]
-        scope = ("the Bundesliga 2023/24 matches of Bayer Leverkusen loaded in StatSphere"
-                 if p["team_id"] == FOCUS_TEAM_ID else "the Bundesliga 2023/24 matches against Bayer Leverkusen")
-        text = (f"{p['name']}, {p['position'].lower()} for {p['team_name']}"
-                + (f", nationality {p['nationality']}" if p.get("nationality") else "")
-                + f". In {scope}, he played {_n(s['matches'], 'match', 'matches')} and {s['minutes']} minutes. "
-                f"He scored {_n(s['goals'], 'goal')} and gave {_n(s['assists'], 'assist')}, took "
-                f"{_n(s['shots'], 'shot')} worth {s['xg']} expected goals, made {_n(s['passes'], 'pass', 'passes')} "
-                f"and received {_n(s['yellow'], 'yellow card')} and {_n(s['red'], 'red card')}.")
-        records.append((f"{p['_id']}:{settings.statsbomb_season_id}", text, {
-            "doc_type": "player_profile", "player_id": p["_id"], "team_id": p["team_id"],
-            "season_id": settings.statsbomb_season_id, "source": "generated"}))
-    return records
+    return [r for r in (player_record(p) for p in catalog["players"].values()) if r]
 
 
 def _form_note(team_id: str, catalog: dict) -> str:
@@ -112,7 +114,7 @@ def note_records(rng, catalog: dict, now) -> list:
 
 def load(rng, catalog: dict, report_chunks: list, now) -> dict:
     return {
-        "match_reports": _upsert("match_reports", report_chunks),
-        "player_profiles": _upsert("player_profiles", player_records(catalog)),
-        "analyst_notes": _upsert("analyst_notes", note_records(rng, catalog, now)),
+        "match_reports": upsert("match_reports", report_chunks),
+        "player_profiles": upsert("player_profiles", player_records(catalog)),
+        "analyst_notes": upsert("analyst_notes", note_records(rng, catalog, now)),
     }
