@@ -102,6 +102,13 @@ def login(data: dict) -> dict:
     return public_user(user)
 
 
+def find_by_username(username: str) -> dict:
+    user = mongo_queries.user_by_username((username or "").strip().lower())
+    if user is None:
+        raise NotFound(f"User {username} does not exist")
+    return public_user(user)
+
+
 def get_profile(user_id: str) -> dict:
     return public_user(require_user(user_id))
 

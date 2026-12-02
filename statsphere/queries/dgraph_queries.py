@@ -87,15 +87,17 @@ def feed(user_id: str, limit: int = 20) -> list:
         "has_pick { market selection result on_match { match_id } } } }", {"$a": user_id}).get("feed", [])
 
 
+NETWORK_PICKS = (
+    "query q($a: string, $m: string, $k: string) { "
+    "var(func: eq(user_id, $a)) { ME as uid N1 as follows { N2 as follows } } "
+    "var(func: eq(match_id, $m)) { ON_MATCH as ~on_match @filter(eq(market, $k)) } "
+    "var(func: uid(N1, N2)) @filter(NOT uid(ME)) { made { has_pick @filter(uid(ON_MATCH)) { NP as uid } } } "
+    "by_selection(func: uid(NP)) @groupby(selection) { count(uid) } "
+    "pickers(func: uid(NP)) { selection slip: ~has_pick { slip_id author: ~made { username } } } }")
+
+
 def network_picks(user_id: str, match_id: str, market: str = "1X2") -> dict:
-    data = _query(
-        "query q($a: string, $m: string, $k: string) { "
-        "var(func: eq(user_id, $a)) { ME as uid N1 as follows { N2 as follows } } "
-        "var(func: eq(match_id, $m)) { ON_MATCH as ~on_match @filter(eq(market, $k)) } "
-        "var(func: uid(N1, N2)) @filter(NOT uid(ME)) { made { has_pick @filter(uid(ON_MATCH)) { NP as uid } } } "
-        "by_selection(func: uid(NP)) @groupby(selection) { count(uid) } "
-        "pickers(func: uid(NP)) { selection slip: ~has_pick { slip_id author: ~made { username } } } }",
-        {"$a": user_id, "$m": match_id, "$k": market})
+    data = _query(NETWORK_PICKS, {"$a": user_id, "$m": match_id, "$k": market})
     groups = (data.get("by_selection") or [{}])[0].get("@groupby", [])
     return {"counts": {g["selection"]: g["count"] for g in groups}, "pickers": data.get("pickers", [])}
 

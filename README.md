@@ -184,6 +184,53 @@ python -m statsphere.rag_check "Who scored for Bayer Leverkusen against Bayern M
 
 Writes that copy data to another database (a new user, a bet slip, a follow) go through `sync_outbox` when that database fails. Run `python -m statsphere.sync.outbox_worker` in another terminal to retry them every 30 seconds.
 
+## Use the console client
+
+With the API running, open another terminal (activate the virtual environment again) and use the client:
+
+```
+python -m client.cli --help
+python -m client.cli register my_user my_user@mail.com --name "My Name"
+python -m client.cli login alex_lnd
+python -m client.cli matches --status scheduled
+python -m client.cli match 3895302
+python -m client.cli bet --stake 20 3895302:1X2:HOME 3895309:OU_2_5:OVER
+python -m client.cli replay start 3895302 --speed 60
+python -m client.cli live 3895302
+python -m client.cli events 3895302 --type goals
+python -m client.cli dashboard
+python -m client.cli follow santi_fh
+python -m client.cli picks 3895302
+python -m client.cli ask "Who scored for Bayer Leverkusen against Bayern Munich?"
+```
+
+`login` and `register` save the user in `.statsphere_session.json`, so the other commands act as that user until `logout`. Every requirement has a command; `--help` lists all of them.
+
+## Run the tests
+
+The tests run against the Docker stack and the loaded data, so start the databases, load the data and keep Ollama with the model downloaded. The suite replays two scheduled matches, so it needs at least 5 scheduled matches. For a clean run, reload first:
+
+```
+python -m statsphere.loading.load_all --reset --skip-download
+pytest tests -v --junitxml=tests/results/junit.xml
+```
+
+There is one test per requirement, named `test_frXX_...`, grouped by area in `test_accounts.py`, `test_catalog.py`, `test_live.py`, `test_predictions.py`, `test_social.py` and `test_ai.py`. The run takes a few minutes because FR-13 replays a match at speed 60 and FR-39 asks the model 10 questions. The API does not need to be running, the tests call it in process. The results are saved in `tests/results/`:
+
+| File | Content |
+|---|---|
+| `junit.xml` | full pytest report |
+| `results.csv` | requirement, test, PASS or FAIL and seconds |
+| `rag_answers.txt` | the answers and sources of the FR-39 questions |
+
+## Collect the optimization evidence
+
+```
+python -m statsphere.evidence
+```
+
+It runs `explain` with `executionStats` on the main MongoDB queries, query tracing on two Cassandra queries and measures the latency of the 2-hop Dgraph query. The output is printed and saved in `tests/results/evidence.txt`.
+
 ## Stop the databases
 
 ```
@@ -210,6 +257,14 @@ statsphere/
   services/               business rules and cross-database writes
   api/                    Falcon REST API and its routes
   sync/                   sync_outbox retries
+  evidence.py             explain, tracing and latency evidence
+client/
+  cli.py                  console client that calls the API
+tests/
+  conftest.py             fixtures, replays used by the tests and the results file
+  helpers.py              API client and helper functions
+  test_*.py               one test per functional requirement
+  results/                junit.xml, results.csv, rag_answers.txt and evidence.txt
 data/
   odds/D1_2324.csv        pre-match odds from football-data.co.uk
 ```

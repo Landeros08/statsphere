@@ -9,3 +9,4 @@ data/raw/
 .vscode/
 .DS_Store
 data/replay_logs/
+.statsphere_session.json

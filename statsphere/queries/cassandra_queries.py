@@ -1,7 +1,9 @@
 import uuid
+from collections.abc import Mapping
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
+from cassandra.util import Date as CqlDate
 from cassandra.util import uuid_from_time
 
 from statsphere.connections import cassandra_conn
@@ -16,6 +18,10 @@ def _stmt(cql: str):
 
 
 def _value(v):
+    if isinstance(v, CqlDate):
+        return v.date().isoformat()
+    if isinstance(v, Mapping):
+        return {str(k): _value(x) for k, x in v.items()}
     if isinstance(v, Decimal):
         return float(v)
     if isinstance(v, uuid.UUID):

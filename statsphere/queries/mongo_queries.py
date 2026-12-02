@@ -69,6 +69,11 @@ def refund_slip(user_id: str, slip_id: str, stake: Decimal128) -> None:
 
 def slip_history(user_id: str, status: str = None, date_from: datetime = None, date_to: datetime = None,
                  page: int = 1) -> list:
+    cursor = db().betslips.find(slip_history_filter(user_id, status, date_from, date_to)).sort("placed_at", -1)
+    return list(cursor.skip((max(page, 1) - 1) * PAGE_SIZE).limit(PAGE_SIZE))
+
+
+def slip_history_filter(user_id: str, status: str = None, date_from: datetime = None, date_to: datetime = None) -> dict:
     query = {"user_id": user_id}
     if status:
         query["status"] = status
@@ -78,8 +83,7 @@ def slip_history(user_id: str, status: str = None, date_from: datetime = None, d
             query["placed_at"]["$gte"] = date_from
         if date_to:
             query["placed_at"]["$lt"] = date_to
-    cursor = db().betslips.find(query).sort("placed_at", -1).skip((max(page, 1) - 1) * PAGE_SIZE).limit(PAGE_SIZE)
-    return list(cursor)
+    return query
 
 
 def slips_by_ids(slip_ids: list) -> dict:
@@ -129,7 +133,11 @@ def leaderboard(days: int = 30, min_slips: int = 10, limit: int = 20) -> list:
 
 
 def team_form(team_id: str, limit: int = 5) -> list:
-    return list(db().matches.aggregate([
+    return list(db().matches.aggregate(team_form_pipeline(team_id, limit)))
+
+
+def team_form_pipeline(team_id: str, limit: int = 5) -> list:
+    return [
         {"$match": {"team_ids": team_id, "status": "finished"}},
         {"$sort": {"kickoff": -1}},
         {"$limit": limit},
@@ -143,11 +151,15 @@ def team_form(team_id: str, limit: int = 5) -> list:
         {"$addFields": {"result": {"$switch": {"branches": [
             {"case": {"$gt": ["$goals_for", "$goals_against"]}, "then": "W"},
             {"case": {"$lt": ["$goals_for", "$goals_against"]}, "then": "L"}], "default": "D"}}}},
-    ]))
+    ]
 
 
 def exposure(match_id: str) -> list:
-    return list(db().betslips.aggregate([
+    return list(db().betslips.aggregate(exposure_pipeline(match_id)))
+
+
+def exposure_pipeline(match_id: str) -> list:
+    return [
         {"$match": {"status": "pending", "selections.match_id": match_id}},
         {"$unwind": "$selections"},
         {"$match": {"selections.match_id": match_id}},
@@ -157,4 +169,4 @@ def exposure(match_id: str) -> list:
         {"$sort": {"total_stake": -1}},
         {"$project": {"_id": 0, "market": "$_id.market", "selection": "$_id.selection", "slips": 1,
                       "total_stake": 1, "max_liability": 1}},
-    ]))
+    ]

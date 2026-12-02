@@ -2,7 +2,8 @@ from statsphere.api.endpoint import endpoint, param
 from statsphere.services import accounts
 
 ROUTES = [
-    ("/users", endpoint(post=(lambda req, body: accounts.register(body), 201))),
+    ("/users", endpoint(post=(lambda req, body: accounts.register(body), 201),
+                        get=lambda req, body: accounts.find_by_username(param(req, "username", "")))),
     ("/sessions", endpoint(post=lambda req, body: accounts.login(body))),
     ("/users/{user_id}", endpoint(
         get=lambda req, body, user_id: accounts.get_profile(user_id),

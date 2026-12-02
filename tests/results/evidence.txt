@@ -1,0 +1,75 @@
+StatSphere optimization evidence, 2026-12-02 03:56 UTC
+
+MongoDB explain with executionStats
+========================================
+M4, FR-08: matches by competition, season and status sorted by kickoff
+  stages: IXSCAN > FETCH > PROJECTION_SIMPLE
+  index used: i3_competition_status_kickoff (expected i3_competition_status_kickoff) -> OK
+  nReturned 8, totalKeysExamined 8, totalDocsExamined 8, executionTimeMillis 0
+  SORT stage in plan: no
+  winningPlan: {"stage": "PROJECTION_SIMPLE", "transformBy": {"lineups": 0, "goal_rates": 0}, "inputStage": {"stage": "FETCH", "inputStage": {"stage": "IXSCAN", "keyPattern": {"competition.competition_id": 1, "competition.season_id": 1, "status": 1, "kickoff": 1}, "indexName": "i3_competition_status_kickoff", "isMultiKey": false, "multiKeyPaths": {"competition.competition_id": [], "competition.season_id": [], "status": [], "kickoff": []}, "isUnique": false, "isSparse": false, "isPartial": false, "indexVersion": 2, "direction": "forward", "indexBounds": {"competition.competition_id": ["[\"9\", \"9\"]"], "competition.season_id": ["[\"281\", \"281\"]"], "status": ["[\"scheduled\", \"scheduled\"]"], "kickoff": ["[MinKey, MaxKey]"]}}}}
+
+P3, FR-10: last 5 results of Bayer Leverkusen
+  stages: IXSCAN > FETCH > PROJECTION_DEFAULT > LIMIT
+  index used: i4_team_kickoff (expected i4_team_kickoff) -> OK
+  nReturned 5, totalKeysExamined 13, totalDocsExamined 13, executionTimeMillis 0
+  SORT stage in plan: no
+  winningPlan: {"stage": "LIMIT", "limitAmount": 5, "inputStage": {"stage": "PROJECTION_DEFAULT", "transformBy": {"_id": 1, "away_team.name": 1, "final_stats.away_score": 1, "final_stats.home_score": 1, "home_team.name": 1, "home_team.team_id": 1, "kickoff": 1}, "inputStage": {"stage": "FETCH", "filter": {"status": {"$eq": "finished"}}, "inputStage": {"stage": "IXSCAN", "keyPattern": {"team_ids": 1, "kickoff": -1}, "indexName": "i4_team_kickoff", "isMultiKey": true, "multiKeyPaths": {"team_ids": ["team_ids"], "kickoff": []}, "isUnique": false, "isSparse": false, "isPartial": false, "indexVersion": 2, "direction": "forward", "indexBounds": {"team_ids": ["[\"904\", \"904\"]"], "kickoff": ["[MaxKey, MinKey]"]}}}}}
+
+M8, FR-25: lost slips of u_08eda22670d7, newest first, page 1
+  stages: IXSCAN > FETCH > LIMIT
+  index used: i5_user_status_placed (expected i5_user_status_placed) -> OK
+  nReturned 20, totalKeysExamined 20, totalDocsExamined 20, executionTimeMillis 0
+  SORT stage in plan: no
+  winningPlan: {"stage": "LIMIT", "limitAmount": 20, "inputStage": {"stage": "FETCH", "inputStage": {"stage": "IXSCAN", "keyPattern": {"user_id": 1, "status": 1, "placed_at": -1}, "indexName": "i5_user_status_placed", "isMultiKey": false, "multiKeyPaths": {"user_id": [], "status": [], "placed_at": []}, "isUnique": false, "isSparse": false, "isPartial": false, "indexVersion": 2, "direction": "forward", "indexBounds": {"user_id": ["[\"u_08eda22670d7\", \"u_08eda22670d7\"]"], "status": ["[\"lost\", \"lost\"]"], "placed_at": ["[MaxKey, MinKey]"]}}}}
+
+P4, FR-30: exposure of match 3895309
+  stages: IXSCAN > FETCH > PROJECTION_SIMPLE
+  index used: i6_pending_by_match (expected i6_pending_by_match) -> OK
+  nReturned 134, totalKeysExamined 134, totalDocsExamined 134, executionTimeMillis 2
+  SORT stage in plan: no
+  winningPlan: {"stage": "PROJECTION_SIMPLE", "transformBy": {"potential_return": 1, "selections": 1, "stake": 1, "_id": 0}, "inputStage": {"stage": "FETCH", "inputStage": {"stage": "IXSCAN", "keyPattern": {"selections.match_id": 1}, "indexName": "i6_pending_by_match", "isMultiKey": true, "multiKeyPaths": {"selections.match_id": ["selections"]}, "isUnique": false, "isSparse": false, "isPartial": true, "indexVersion": 2, "direction": "forward", "indexBounds": {"selections.match_id": ["[\"3895309\", \"3895309\"]"]}}}}
+
+M6, FR-12 teams: teams whose name starts with bay
+  stages: IXSCAN > FETCH > LIMIT
+  index used: i8_name_lower (expected i8_name_lower) -> OK
+  nReturned 2, totalKeysExamined 3, totalDocsExamined 2, executionTimeMillis 0
+  SORT stage in plan: no
+  winningPlan: {"stage": "LIMIT", "limitAmount": 10, "inputStage": {"stage": "FETCH", "inputStage": {"stage": "IXSCAN", "keyPattern": {"name_lower": 1}, "indexName": "i8_name_lower", "isMultiKey": false, "multiKeyPaths": {"name_lower": []}, "isUnique": false, "isSparse": false, "isPartial": false, "indexVersion": 2, "direction": "forward", "indexBounds": {"name_lower": ["[\"bay\", \"baz\")", "[/^bay/, /^bay/]"]}}}}
+
+M6, FR-12 players: players whose name starts with flo
+  stages: IXSCAN > FETCH > LIMIT
+  index used: i8_name_lower (expected i8_name_lower) -> OK
+  nReturned 7, totalKeysExamined 8, totalDocsExamined 7, executionTimeMillis 0
+  SORT stage in plan: no
+  winningPlan: {"stage": "LIMIT", "limitAmount": 10, "inputStage": {"stage": "FETCH", "inputStage": {"stage": "IXSCAN", "keyPattern": {"name_lower": 1}, "indexName": "i8_name_lower", "isMultiKey": false, "multiKeyPaths": {"name_lower": []}, "isUnique": false, "isSparse": false, "isPartial": false, "indexVersion": 2, "direction": "forward", "indexBounds": {"name_lower": ["[\"flo\", \"flp\")", "[/^flo/, /^flo/]"]}}}}
+
+Cassandra query tracing
+========================================
+C1, FR-15: timeline page of match 3895340
+  rows 50, coordinator duration 128142 us, single-partition reads 1
+  trace events:
+    Executing single-partition query on events_by_match
+    Acquiring sstable references
+    Bloom filter allows skipping sstable 6
+    Bloom filter allows skipping sstable 5
+    Skipped 0/2 non-slice-intersecting sstables, included 0 due to tombstones
+    Merged data from memtables and 0 sstables
+    Read 50 live rows and 97 tombstone cells
+
+C9, FR-27: prediction feed of match 3895258, bucket 2026-11-30 16:00
+  rows 8, coordinator duration 20499 us, single-partition reads 1
+  trace events:
+    Executing single-partition query on predictions_by_match
+    Acquiring sstable references
+    Skipped 0/0 non-slice-intersecting sstables, included 0 due to tombstones
+    Merged data from memtables and 0 sstables
+    Read 8 live rows and 0 tombstone cells
+
+Dgraph latency
+========================================
+D6, FR-35: network picks of alex_lnd for match 3895266 market 1X2
+  path: User -follows-> User -follows-> User -made-> Prediction -has_pick-> Pick -on_match-> Match
+  median of 5 runs: processing 14.895 ms, total 16.228 ms
+  result: {"DRAW": 3, "AWAY": 5, "HOME": 15}
+

@@ -1,0 +1,105 @@
+Q: How did Bayer Leverkusen beat RB Leipzig?
+A: The StatSphere data does not provide a clear answer on how Bayer Leverkusen beat RB Leipzig. However, it does show that Bayer Leverkusen scored three goals in the match, with the last goal being scored by Loïs Openda in minute 71, which made the score 3-2. The match report [4] also mentions that Florian Wirtz scored a goal in the second half, making it 3-1. 
+
+While the match reports [1] and [2] provide the overall score and some details of the match, they do not provide a detailed analysis of how Bayer Leverkusen scored their goals or what specific strategies or tactics they used to beat RB Leipzig.
+   [1] Match report: RB Leipzig vs Bayer Leverkusen, 20 Jan 2024 (summary) (distance 0.2283)
+   [2] Match report: Bayer Leverkusen vs RB Leipzig, 19 Aug 2023 (summary) (distance 0.2317)
+   [3] Analyst note n_b4519b466393 (form) (distance 0.2446)
+   [4] Match report: Bayer Leverkusen vs RB Leipzig, 19 Aug 2023 (half2) (distance 0.2637)
+   [5] Match report: RB Leipzig vs Bayer Leverkusen, 20 Jan 2024 (half1) (distance 0.2725)
+   [6] Match report: Bayer Leverkusen vs RB Leipzig, 19 Aug 2023 (goal) (distance 0.2751)
+
+Q: Who scored for Bayer Leverkusen against Bayern Munich?
+A: According to the context passages, the following players scored for Bayer Leverkusen against Bayern Munich:
+
+* Josip Stanišić scored in minute 18
+* Álex Grimaldo scored in minute 50
+* Jeremie Frimpong scored in minute 95
+   [1] Match report: Bayer Leverkusen vs Bayern Munich, 10 Feb 2024 (summary) (distance 0.1984)
+   [2] Match report: Bayer Leverkusen vs Bayern Munich, 10 Feb 2024 (goal) (distance 0.2009)
+   [3] Match report: Bayer Leverkusen vs Bayern Munich, 10 Feb 2024 (goal) (distance 0.2102)
+   [4] Match report: Bayern Munich vs Bayer Leverkusen, 15 Sep 2023 (goal) (distance 0.2126)
+   [5] Match report: Bayer Leverkusen vs Union Berlin, 12 Nov 2023 (goal) (distance 0.2197)
+   [6] Player profile: Robert Andrich (distance 0.2472)
+
+Q: Which team created more expected goals when Leverkusen played Borussia Dortmund?
+A: According to the match reports, in the first half of the match, Borussia Dortmund had 2 shots worth 0.45 xG, while Bayer Leverkusen had 9 shots worth 0.49 xG. However, in the full match, Bayer Leverkusen took 28 shots with 9 on target and 2.56 expected goals, while Borussia Dortmund took 6 shots with 2 on target and 0.81 expected goals.
+   [1] Match report: Bayer Leverkusen vs Borussia Dortmund, 03 Dec 2023 (summary) (distance 0.2655)
+   [2] Match report: Bayer Leverkusen vs Borussia Mönchengladbach, 27 Jan 2024 (summary) (distance 0.3084)
+   [3] Match report: Borussia Mönchengladbach vs Bayer Leverkusen, 26 Aug 2023 (summary) (distance 0.3197)
+   [4] Match report: Bayer Leverkusen vs Borussia Dortmund, 03 Dec 2023 (half1) (distance 0.3294)
+   [5] Match report: Bayer Leverkusen vs Borussia Dortmund, 03 Dec 2023 (goal) (distance 0.3306)
+   [6] Analyst note n_98d75c22d961 (form) (distance 0.353)
+
+Q: How many goals has Florian Wirtz scored?
+A: According to the context passages, Florian Wirtz scored 5 goals in the Bundesliga 2023/24 matches.
+   [1] Player profile: Florian Wirtz (distance 0.2849)
+   [2] Player profile: Florian Kainz (distance 0.3716)
+   [3] Player profile: Luca Netz (distance 0.3765)
+   [4] Player profile: Phillip Tietz (distance 0.3843)
+   [5] Player profile: Florian Neuhaus (distance 0.3895)
+   [6] Match report: Bayer Leverkusen vs Freiburg, 29 Oct 2023 (goal) (distance 0.416)
+
+Q: What happened in the second half against Wolfsburg?
+A: According to the match report [3], in the second half of Wolfsburg vs Bayer Leverkusen, Wolfsburg had 8 shots worth 0.54 xG and Bayer Leverkusen had 8 shots worth 1.36 xG. Bayer Leverkusen scored a goal in minute 62, making the score 1-2.
+   [1] Match report: Wolfsburg vs Bayer Leverkusen, 21 Oct 2023 (goal) (distance 0.3377)
+   [2] Match report: Wolfsburg vs Bayer Leverkusen, 21 Oct 2023 (half1) (distance 0.3761)
+   [3] Match report: Wolfsburg vs Bayer Leverkusen, 21 Oct 2023 (half2) (distance 0.3875)
+   [4] Analyst note n_962863f5fc0c (form) (distance 0.3927)
+   [5] Match report: Wolfsburg vs Bayer Leverkusen, 21 Oct 2023 (summary) (distance 0.4109)
+   [6] Match report: Wolfsburg vs Bayer Leverkusen, 21 Oct 2023 (goal) (distance 0.4191)
+
+Q: Was there a red card in any Leverkusen match?
+A: Yes, there were red cards in Leverkusen matches. According to StatSphere data, in the match between Bayer Leverkusen and FSV Mainz 05 on 23 Feb 2024, Jessic Ngankam of FSV Mainz 05 was sent off in minute 78 [1]. Additionally, in the match between FC Köln and Bayer Leverkusen on 03 Mar 2024, Jan Thielmann of FC Köln was sent off in minute 12 [2].
+   [1] Match report: Bayer Leverkusen vs FSV Mainz 05, 23 Feb 2024 (red_card) (distance 0.2788)
+   [2] Match report: FC Köln vs Bayer Leverkusen, 03 Mar 2024 (red_card) (distance 0.3019)
+   [3] Match report: Bayer Leverkusen vs Borussia Mönchengladbach, 27 Jan 2024 (stats) (distance 0.4226)
+   [4] Match report: Bayer Leverkusen vs FSV Mainz 05, 23 Feb 2024 (stats) (distance 0.4231)
+   [5] Match report: Borussia Mönchengladbach vs Bayer Leverkusen, 26 Aug 2023 (stats) (distance 0.4335)
+   [6] Player profile: Josip Stanišić (distance 0.4487)
+
+Q: How is Bayer Leverkusen's form this season?
+A: According to StatSphere data, Bayer Leverkusen's form this season is strong. In the 24 league matches already played, they won 20, drew 4, and lost 0, scoring 61 goals and conceding 16. Their last five results were: 2-0 away against Darmstadt 98; 3-0 at home against Bayern Munich; 2-1 away against FC Heidenheim; 2-1 at home against FSV Mainz 05; 2-0 away against FC Köln. [4]
+   [1] Analyst note n_8ab68cc85a5a (injury) (distance 0.3318)
+   [2] Analyst note n_6cf198468fa1 (injury) (distance 0.332)
+   [3] Analyst note n_49a73177a055 (injury) (distance 0.3335)
+   [4] Analyst note n_bf5546ac236a (form) (distance 0.3402)
+   [5] Analyst note n_7bf697fffb2d (injury) (distance 0.3442)
+   [6] Player profile: Robert Andrich (distance 0.3705)
+
+Q: Which Leverkusen players are injured?
+A: According to the context passages, the following Leverkusen players are injured:
+
+1. Odilon Kossonou (back problem) - [1], [4]
+2. Jonathan Tah (back problem) - [2]
+3. Florian Wirtz (ankle problem) - [3]
+4. Lukáš Hrádecký (knee problem) - [5]
+
+Note that the injuries are not the same for all players, and some players have different injuries in different matches.
+   [1] Analyst note n_8ab68cc85a5a (injury) (distance 0.291)
+   [2] Analyst note n_6cf198468fa1 (injury) (distance 0.295)
+   [3] Analyst note n_769f5494f06e (injury) (distance 0.3032)
+   [4] Analyst note n_7bf697fffb2d (injury) (distance 0.3038)
+   [5] Analyst note n_49a73177a055 (injury) (distance 0.335)
+   [6] Player profile: Josip Stanišić (distance 0.3974)
+
+Q: How many shots did Leverkusen take against Mainz?
+A: [2] and [3] provide the answer. According to the match report, in the first half, Bayer Leverkusen had 12 shots worth 0.94 xG. In the second half, Bayer Leverkusen had 5 shots worth 0.17 xG. Therefore, in total, Bayer Leverkusen took 17 shots in the match against FSV Mainz 05.
+   [1] Match report: Bayer Leverkusen vs FSV Mainz 05, 23 Feb 2024 (half2) (distance 0.2594)
+   [2] Match report: Bayer Leverkusen vs FSV Mainz 05, 23 Feb 2024 (half1) (distance 0.2678)
+   [3] Match report: Bayer Leverkusen vs FSV Mainz 05, 23 Feb 2024 (summary) (distance 0.2794)
+   [4] Match report: FSV Mainz 05 vs Bayer Leverkusen, 30 Sep 2023 (half1) (distance 0.2861)
+   [5] Match report: FSV Mainz 05 vs Bayer Leverkusen, 30 Sep 2023 (goal) (distance 0.2929)
+   [6] Analyst note n_1e18eb6de99f (form) (distance 0.3445)
+
+Q: Who assisted the goals against Werder Bremen?
+A: Unfortunately, the StatSphere data does not cover the information on who assisted the goals against Werder Bremen.
+   [1] Match report: Werder Bremen vs Bayer Leverkusen, 25 Nov 2023 (goal) (distance 0.2871)
+   [2] Player profile: Mitchell Weiser (distance 0.2966)
+   [3] Player profile: Nick Woltemade (distance 0.3012)
+   [4] Analyst note n_741a59d51b06 (form) (distance 0.3012)
+   [5] Match report: Werder Bremen vs Bayer Leverkusen, 25 Nov 2023 (goal) (distance 0.3087)
+   [6] Player profile: Justin Gideon Njinmah (distance 0.32)
+
+Q: What is the capital of France?
+A: I could not find information about that in the StatSphere data. (closest distance 0.7763)

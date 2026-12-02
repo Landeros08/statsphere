@@ -1,5 +1,6 @@
 from statsphere.config import settings
 from statsphere.queries import mongo_queries
+from statsphere.services import accounts
 from statsphere.services.errors import BadRequest, NotFound
 
 
@@ -14,10 +15,13 @@ def matches(competition_id: str = None, season_id: str = None, status: str = Non
                                                 season_id or settings.statsbomb_season_id, status)
 
 
-def match_detail(match_id: str) -> dict:
+def match_detail(match_id: str, user_id: str = None, device: str = "cli") -> dict:
     match = mongo_queries.match_by_id(match_id)
     if match is None:
         raise NotFound(f"Match {match_id} does not exist")
+    if user_id:
+        accounts.require_user(user_id)
+        accounts.log(user_id, "VIEW_MATCH", "match", match_id, device)
     return match
 
 
