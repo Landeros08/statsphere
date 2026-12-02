@@ -1,0 +1,74 @@
+user_id: string @index(exact) @upsert .
+team_id: string @index(exact) @upsert .
+match_id: string @index(exact) @upsert .
+slip_id: string @index(exact) @upsert .
+comment_id: string @index(exact) @upsert .
+
+username: string @index(exact, trigram) .
+country: string @index(exact) .
+is_active: bool @index(bool) .
+team_name: string @index(term) .
+kickoff: datetime @index(hour) .
+placed_at: datetime @index(hour) .
+outcome: string @index(exact) .
+market: string @index(exact) .
+selection: string @index(exact) .
+result: string @index(exact) .
+text: string .
+created_at: datetime @index(hour) .
+
+follows: [uid] @reverse @count .
+favorite_team: [uid] @reverse .
+made: [uid] @reverse @count .
+has_pick: [uid] @reverse .
+on_match: uid @reverse .
+home: uid @reverse .
+away: uid @reverse .
+likes: [uid] @reverse @count .
+author: uid @reverse .
+on_prediction: uid @reverse .
+
+type User {
+  user_id
+  username
+  country
+  is_active
+  follows
+  favorite_team
+  made
+  likes
+}
+
+type Team {
+  team_id
+  team_name
+}
+
+type Match {
+  match_id
+  kickoff
+  home
+  away
+}
+
+type Prediction {
+  slip_id
+  placed_at
+  outcome
+  has_pick
+}
+
+type Pick {
+  market
+  selection
+  result
+  on_match
+}
+
+type Comment {
+  comment_id
+  text
+  created_at
+  author
+  on_prediction
+}
