@@ -86,6 +86,25 @@ python -m statsphere.schema.create_all --only mongodb dgraph
 
 `--describe` only prints what exists, `--reset` deletes every schema and its data before creating it again, and `--only` works on the chosen engines.
 
+## Load the data
+
+```
+python -m statsphere.loading.load_all --reset
+```
+
+This loads the whole dataset into the four databases, with the same IDs in all of them:
+
+- Downloads the 34 Bundesliga 2023/24 matches of Bayer Leverkusen from StatsBomb Open Data into `data/raw/`
+- Reads the pre-match odds from `data/odds/D1_2324.csv` (football-data.co.uk)
+- Loads the first 24 matches as already played: events, live stats, odds history, final stats and match reports
+- Loads the last 10 matches as scheduled, ready to be replayed
+- Creates 200 demo users with follows, bet slips, likes, comments and activity
+- Embeds match reports, player profiles and analyst notes into ChromaDB
+
+The first run takes a few minutes because it downloads about 115 MB of StatsBomb files and the 80 MB embedding model. At the end it prints how many records each database has and checks that the same user and match IDs exist in all four.
+
+`--reset` deletes the data and the schemas before loading. Other options: `--finished 24`, `--users 200`, `--seed 2023` and `--skip-download`.
+
 ## Stop the databases
 
 ```
@@ -105,4 +124,8 @@ statsphere/
   check_connections.py    checks the five engines
   connections/            one connection module per engine
   schema/                 schema files and the create_all script
+  loading/                download, catalog, history, demo users and texts
+  replay/                 event processing, odds model, settlement and match reports
+data/
+  odds/D1_2324.csv        pre-match odds from football-data.co.uk
 ```
