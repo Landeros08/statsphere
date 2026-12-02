@@ -1,0 +1,79 @@
+name: statsphere
+
+services:
+  cassandra:
+    image: cassandra:4.1
+    container_name: statsphere-cassandra
+    ports:
+      - "${CASSANDRA_PORT:-9042}:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: statsphere
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 256M
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  mongodb:
+    image: mongo:7.0
+    container_name: statsphere-mongodb
+    ports:
+      - "${MONGO_HOST_PORT:-27018}:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  dgraph:
+    image: dgraph/standalone:v25.5.1
+    container_name: statsphere-dgraph
+    ports:
+      - "8080:8080"
+      - "9080:9080"
+    environment:
+      DGRAPH_ALPHA_SECURITY: "whitelist=0.0.0.0/0"
+    volumes:
+      - dgraph_data:/dgraph
+
+  ratel:
+    image: dgraph/ratel:latest
+    container_name: statsphere-ratel
+    ports:
+      - "8002:8000"
+    depends_on:
+      - dgraph
+
+  chroma:
+    image: chromadb/chroma:1.5.9
+    container_name: statsphere-chroma
+    ports:
+      - "${CHROMA_PORT:-8000}:8000"
+    environment:
+      ANONYMIZED_TELEMETRY: "False"
+    volumes:
+      - chroma_data:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: statsphere-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  cassandra_data:
+  mongo_data:
+  dgraph_data:
+  chroma_data:
+  ollama_data:
