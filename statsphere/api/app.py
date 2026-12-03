@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import falcon
 import falcon.asgi
 
@@ -5,6 +7,7 @@ from statsphere.api.endpoint import JSON, endpoint
 from statsphere.api.resources import accounts, ai, catalog, live, predictions, social
 
 MODULES = [accounts, catalog, live, predictions, social, ai]
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 
 def _index(req, body):
@@ -21,6 +24,8 @@ def create_app() -> falcon.asgi.App:
     for module in MODULES:
         for path, resource in module.ROUTES:
             app.add_route(path, resource)
+    if FRONTEND_DIR.is_dir():
+        app.add_static_route("/ui", str(FRONTEND_DIR), fallback_filename="index.html")
     return app
 
 

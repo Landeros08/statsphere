@@ -159,6 +159,21 @@ curl -X POST http://localhost:8085/sessions -H "Content-Type: application/json" 
 | Predictions | `/betslips`, `/users/{id}/slips`, `/users/{id}/slips/active`, `/users/{id}/dashboard`, `/matches/{id}/predictions/feed`, `/leaderboard`, `/admin/matches/{id}/exposure` | FR-23 to FR-30 |
 | Social | `/users/{id}/follow/{target}`, `/network`, `/suggestions`, `/feed`, `/network/picks`, `/network/leaderboard`, `/path/{target}`, `/predictions/{slip}/likes`, `/comments`, `/social` | FR-31 to FR-38 |
 
+### Web client
+
+With the API running, open **http://localhost:8085/ui/** in the browser. The page is plain HTML, CSS and JavaScript in `frontend/` (no build step) and only calls the REST API. Every panel shows which database answers it and the CQL, MQL, DQL or Chroma call behind it, and the **Query log** button lists every request with the engines it touched.
+
+| Tab | What it shows | Engines |
+|---|---|---|
+| Overview | Health of the four engines, architecture diagram, dataset counts, today's scoreboard | all |
+| Matches | Match document with odds and line-ups, live center (replay control, key events, counter stats, shot map, odds movement, paged timeline), prediction feed, network picks, exposure, similar matches | MongoDB, Cassandra, Dgraph, ChromaDB |
+| My predictions | Login and register, profile, `$facet` dashboard, today's activity, slip history, likes and comments | MongoDB, Cassandra, Dgraph |
+| Social graph | Follow graph you can walk node by node, shortest path, suggestions, feed, network leaderboard | Dgraph |
+| AI analyst | RAG answers with their sources and distances, semantic search | ChromaDB, Ollama |
+| Admin | Global leaderboard, bookmaker exposure, add analyst notes, API address | MongoDB, ChromaDB |
+
+Click a price on a scheduled match to build a bet slip. Placing it writes to MongoDB, Cassandra and Dgraph at once.
+
 ### AI analyst, RAG with ChromaDB and Ollama
 
 | Method | Route | Requirement |
@@ -258,6 +273,7 @@ statsphere/
   api/                    Falcon REST API and its routes
   sync/                   sync_outbox retries
   evidence.py             explain, tracing and latency evidence
+frontend/                 web client served by the API at /ui (index.html, app.js, styles.css)
 client/
   cli.py                  console client that calls the API
 tests/

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatSphere · Live Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%234ea1ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◉</span> StatSphere <small>Cassandra · MongoDB · Dgraph · ChromaDB</small></div>
+  <nav id="tabs">
+    <button data-view="overview" class="active">Overview</button>
+    <button data-view="matches">Matches</button>
+    <button data-view="me">My predictions</button>
+    <button data-view="social">Social graph</button>
+    <button data-view="ai">AI analyst</button>
+    <button data-view="admin">Admin</button>
+  </nav>
+  <div class="session">
+    <span id="sessionUser" class="muted">Not logged in</span>
+    <button id="toggleLog" class="ghost" title="Show every API call and the databases it touched">Query log <span id="logCount" class="pill">0</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- OVERVIEW -->
+  <section id="view-overview" class="view active">
+    <div class="grid cols-4" id="health"></div>
+    <div class="card">
+      <div class="card-head"><h2>Architecture</h2><span class="muted">Each part of the problem goes to the engine that handles it best</span></div>
+      <div id="archDiagram"></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="card-head"><h2>Dataset</h2><span class="db mongo">MongoDB</span></div>
+        <div id="datasetStats" class="kpis"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Today's scoreboard</h2><span class="db cassandra">Cassandra</span></div>
+        <div id="scoreboard"></div>
+        <details class="query"><summary>CQL</summary><pre>SELECT kickoff, match_id, home_team, away_team, home_score, away_score, minute, status
+FROM scoreboard_by_date WHERE match_date = ?;   -- one partition per day</pre></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- MATCHES -->
+  <section id="view-matches" class="view">
+    <div class="split">
+      <aside class="card list-pane">
+        <div class="card-head"><h2>Matches</h2><span class="db mongo">MongoDB</span></div>
+        <div class="filters">
+          <button class="chip active" data-status="">All</button>
+          <button class="chip" data-status="scheduled">Scheduled</button>
+          <button class="chip" data-status="live">Live</button>
+          <button class="chip" data-status="finished">Finished</button>
+        </div>
+        <div id="matchList" class="match-list"></div>
+        <details class="query"><summary>MQL · index i3_competition_status_kickoff</summary><pre>db.matches.find(
+  {"competition.competition_id": "9", "competition.season_id": "281", status},
+  {lineups: 0, goal_rates: 0}).sort({kickoff: 1})</pre></details>
+      </aside>
+      <div id="matchDetail" class="detail-pane">
+        <div class="empty">Pick a match on the left to open its match center.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ME -->
+  <section id="view-me" class="view">
+    <div id="meContent"></div>
+  </section>
+
+  <!-- SOCIAL -->
+  <section id="view-social" class="view">
+    <div id="socialContent"></div>
+  </section>
+
+  <!-- AI -->
+  <section id="view-ai" class="view">
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="card-head"><h2>Ask the analyst (RAG)</h2><span class="db chroma">ChromaDB</span><span class="db ollama">Ollama</span></div>
+        <form id="askForm" class="stack">
+          <textarea id="askQ" rows="3" placeholder="Who scored for Bayer Leverkusen against Bayern Munich?"></textarea>
+          <div class="row">
+            <select id="askMatch"><option value="">Any match</option></select>
+            <input id="askTeam" placeholder="team_id (optional)" size="14">
+            <button type="submit">Ask</button>
+          </div>
+          <div class="row wrap" id="askExamples"></div>
+        </form>
+        <div id="askResult"></div>
+        <details class="query"><summary>Pipeline</summary><pre>1. Embed the question with all-MiniLM-L6-v2
+2. Query match_reports, player_profiles, analyst_notes (cosine distance)
+3. Keep passages with distance ≤ RAG_MAX_DISTANCE (max 6)
+4. None left → "I could not find information…" (no LLM call)
+5. Otherwise send numbered passages to llama3.2:3b and return answer + sources</pre></details>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Semantic search</h2><span class="db chroma">ChromaDB</span></div>
+        <form id="semForm" class="row">
+          <input id="semQ" placeholder="late winner from a set piece" style="flex:1">
+          <input id="semTeam" placeholder="team_id" size="8">
+          <button type="submit">Search</button>
+        </form>
+        <div id="semResult"></div>
+        <details class="query"><summary>Chroma call</summary><pre>collection("match_reports").query(
+  query_texts=[q], n_results=5,
+  where={"$or":[{"home_team_id":t},{"away_team_id":t}]},
+  include=["documents","metadatas","distances"])
++ the same on "analyst_notes", merged by distance</pre></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="view-admin" class="view">
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="card-head"><h2>Global leaderboard (30 days, ROI)</h2><span class="db mongo">MongoDB</span></div>
+        <div id="leaderboard"></div>
+        <details class="query"><summary>Aggregation</summary><pre>$match settled last 30 days → $group by user_id (slips, staked, returned)
+→ $match slips ≥ 10 → $addFields roi → $sort roi
+→ $lookup users (only active) → $unwind → $limit 20</pre></details>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Bookmaker exposure</h2><span class="db mongo">MongoDB</span></div>
+        <div class="row"><select id="expMatch"></select><button id="expBtn">Load</button></div>
+        <div id="exposure"></div>
+        <details class="query"><summary>Aggregation · partial index i6_pending_by_match</summary><pre>$match {status:"pending", "selections.match_id": id}
+→ $unwind $selections → $match same match
+→ $group {market, selection}: slips, total_stake, max_liability
+→ $sort total_stake desc</pre></details>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Add analyst note</h2><span class="db chroma">ChromaDB</span></div>
+        <form id="noteForm" class="stack">
+          <textarea id="noteText" rows="3" placeholder="Wirtz trained separately today and is doubtful for the weekend."></textarea>
+          <div class="row">
+            <input id="noteTeam" placeholder="team_id" value="904" size="8">
+            <select id="noteKind"><option>news</option><option>injury</option><option>tactics</option><option>form</option></select>
+            <button type="submit">Embed note</button>
+          </div>
+        </form>
+        <div id="noteResult"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>API connection</h2></div>
+        <form id="apiForm" class="row">
+          <input id="apiBase" style="flex:1">
+          <button type="submit">Save</button>
+        </form>
+        <p class="muted small">The page talks to the StatSphere REST API (Falcon). Start it with <code>python -m statsphere.api</code>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bet slip -->
+<aside id="slip" class="slip hidden">
+  <div class="card-head"><h3>Bet slip</h3><button class="ghost" id="slipClear">Clear</button></div>
+  <div id="slipLegs"></div>
+  <div class="row"><label>Stake <input id="slipStake" type="number" value="10" min="1" step="1" size="6"></label>
+    <span id="slipOdds" class="muted"></span></div>
+  <button id="slipPlace" class="primary">Place prediction</button>
+  <p class="small muted">Writes to MongoDB <code>betslips</code> + <code>users</code>, Cassandra <code>predictions_by_match</code> and Dgraph <code>Prediction</code>/<code>Pick</code> nodes.</p>
+</aside>
+
+<!-- Query log -->
+<aside id="logPanel" class="log hidden">
+  <div class="card-head"><h3>Query log</h3><button class="ghost" id="logClear">Clear</button></div>
+  <div id="logList"></div>
+</aside>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
