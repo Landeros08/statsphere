@@ -7,7 +7,7 @@ Team: Alejandro Landeros Lopez, Santiago Ferrer Hernandez. Non-relational Databa
 ## Prerequisites
 
 - Docker Desktop with Docker Compose v2
-- Python 3.12
+- Python 3.11 or 3.12
 - Git
 - At least 8 GB of free RAM for the containers, 16 GB recommended
 
@@ -24,12 +24,19 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
+With Python 3.11 use `py -3.11` instead of `py -3.12`. In PowerShell, if `activate` fails with "running scripts is disabled on this system", allow scripts for the current window only and run it again:
+
+```
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\activate
+```
+
 macOS or Linux:
 
 ```
 git clone <repository-url> statsphere
 cd statsphere
-python3.12 -m venv .venv
+python3.12 -m venv .venv   # or python3.11
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
